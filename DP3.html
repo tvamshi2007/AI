@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Deployment - Serving ML in Web Apps</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/toxicity"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%);
+            color: #f9fafb;
+            line-height: 1.7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #1d4ed8 100%);
+            text-align: center;
+            padding: 60px 40px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(2.8rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 6px 25px rgba(0,0,0,0.4);
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            opacity: 0.95;
+        }
+
+        .deployment-card {
+            background: rgba(255,255,255,0.08);
+            margin: 35px;
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .deployment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            border-bottom: 4px solid rgba(251, 191, 36, 0.5);
+            padding-bottom: 18px;
+            margin-bottom: 35px;
+            font-weight: 800;
+        }
+
+        /* Deployment Pipeline */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .pipeline-step {
+            background: rgba(255,255,255,0.1);
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            position: relative;
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-step:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 25px rgba(236,72,153,0.4);
+        }
+
+        /* Live Demo */
+        .live-demo {
+            background: rgba(0,0,0,0.3);
+            border: 3px solid #10b981;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .input-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            font-size: 1.3rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            margin: 20px 0;
+            resize: vertical;
+        }
+
+        .prediction-result {
+            background: rgba(16,185,129,0.2);
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        /* Deployment Methods */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .method-card {
+            background: rgba(255,255,255,0.08);
+            padding: 30px;
+            border-radius: 16px;
+            border-left: 5px solid #f59e0b;
+            transition: all 0.3s ease;
+        }
+
+        .method-card:hover {
+            transform: translateX(10px);
+        }
+
+        .code-snippet {
+            background: #1a1a2e;
+            border: 2px solid #16213e;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: 'Fira Code', monospace;
+            color: #00ff88;
+            font-size: 0.95rem;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 0 12px 35px rgba(236,72,153,0.4);
+            margin: 15px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 45px rgba(236,72,153,0.5);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 768px) {
+            .pipeline { grid-template-columns: 1fr; }
+            .method-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Model Deployment</h1>
+            <p class="subtitle">Serving ML models in web apps - TensorFlow.js Live Demo!</p>
+        </div>
+
+        <div class="deployment-card">
+            <h2>📋 Deployment Pipeline</h2>
+            <div class="pipeline">
+                <div class="pipeline-step">
+                    <div class="step-number">1</div>
+                    <h4>Train Model</h4>
+                    <p>Python + PyTorch/TensorFlow</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">2</div>
+                    <h4>Convert Format</h4>
+                    <p>ONNX → TensorFlow.js → TFLite</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">3</div>
+                    <h4>Serve Model</h4>
+                    <p>Web (TF.js), API (FastAPI), Cloud</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">4</div>
+                    <h4>Real-time Inference</h4>
+                    <p>Browser/Server predictions</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="deployment-card">
+            <h2>⚡ Live TensorFlow.js Demo</h2>
+            <div class="live-demo">
+                <h3 style="margin-bottom: 25px; font-size: 2rem;">Toxicity Detection Model</h3>
+                <textarea id="textInput" class="input-box" placeholder="Type some text... (try 'I love coding!' vs 'This is terrible!')" rows="4"></textarea>
+                <div>
+                    <button id="predictBtn" onclick="runPrediction()">🔮 Analyze Text</button>
+                    <button onclick="loadModel()" id="loadBtn">📥 Load Model</button>
+                </div>
+                <div id="predictionResult" class="prediction-result" style="display: none;">
+                    <div id="toxicityScore"></div>
+                    <div id="toxicityLabel" style="font-size: 2.5rem; margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="deployment-card">
+            <h2>🛠️ Deployment Methods</h2>
+            <div class="method-grid">
+                <div class="method-card">
+                    <h4>🌐 Browser (TensorFlow.js)</h4>
+                    <div class="code-snippet">
+&lt;script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"&gt;&lt;/script&gt;
+&lt;script src="model.json"&gt;&lt;/script&gt;
+model.predict(input);
+                    </div>
+                    <p><strong>✅</strong> No server • Fast prototyping • Privacy</p>
+                </div>
+                <div class="method-card">
+                    <h4>🔌 API Server (FastAPI)</h4>
+                    <div class="code-snippet">
+@app.post("/predict")
+async def predict(data: dict):
+    result = model.predict(data['input'])
+    return {"prediction": result}
+                    </div>
+                    <p><strong>✅</strong> Scalable • GPU support • RESTful</p>
+                </div>
+                <div class="method-card">
+                    <h4>☁️ Cloud (SageMaker/TensorFlow Serving)</h4>
+                    <div class="code-snippet">
+# Docker container
+docker run tensorflow/serving model.json
+# Auto-scaling endpoints
+                    </div>
+                    <p><strong>✅</strong> Production-ready • Monitoring • CI/CD</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="deployment-card">
+            <h2>📦 Model Conversion</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-top: 30px;">
+                <div class="code-snippet" style="height: 120px;">
+# PyTorch → ONNX
+torch.onnx.export(model, dummy_input, "model.onnx")
+                </div>
+                <div class="code-snippet" style="height: 120px;">
+# TensorFlow → TF.js
+tensorflowjs_converter --input_format keras model.h5 tfjs_model/
+                </div>
+                <div class="code-snippet" style="height: 120px;">
+# ONNX → TensorFlow Lite
+tflite_convert --keras_model_file=model.tflite
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let model = null;
+        let isModelLoaded = false;
+
+        async function loadModel() {
+            const loadBtn = document.getElementById('loadBtn');
+            loadBtn.disabled = true;
+            loadBtn.textContent = '⏳ Loading...';
+            
+            try {
+                model = await toxicity.load();
+                isModelLoaded = true;
+                loadBtn.textContent = '✅ Loaded!';
+                document.getElementById('predictBtn').disabled = false;
+            } catch (error) {
+                console.error('Model loading failed:', error);
+                loadBtn.textContent = '❌ Failed';
+            }
+        }
+
+        async function runPrediction() {
+            if (!isModelLoaded) {
+                alert('Please load model first!');
+                return;
+            }
+
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                alert('Please enter some text!');
+                return;
+            }
+
+            const predictBtn = document.getElementById('predictBtn');
+            predictBtn.disabled = true;
+            predictBtn.textContent = '🔮 Analyzing...';
+
+            const predictions = await model.classify([text]);
+            const toxicityScore = predictions[0].results.find(r => r.label === 'toxicity').probabilities[1];
+
+            const resultDiv = document.getElementById('predictionResult');
+            const scoreDiv = document.getElementById('toxicityScore');
+            const labelDiv = document.getElementById('toxicityLabel');
+
+            scoreDiv.textContent = `Toxicity Score: ${(toxicityScore * 100).toFixed(1)}%`;
+            
+            if (toxicityScore > 0.7) {
+                labelDiv.textContent = '🚨 TOXIC';
+                labelDiv.style.color = '#ef4444';
+            } else if (toxicityScore > 0.3) {
+                labelDiv.textContent = '⚠️ Mildly Toxic';
+                labelDiv.style.color = '#f59e0b';
+            } else {
+                labelDiv.textContent = '✅ Safe';
+                labelDiv.style.color = '#10b981';
+            }
+
+            resultDiv.style.display = 'block';
+            predictBtn.disabled = false;
+            predictBtn.textContent = '🔮 Analyze Text';
+        }
+    </script>
+</body>
+</html>

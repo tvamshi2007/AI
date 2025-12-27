@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Notes - CRUD Operations with Live Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f9fafb;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            text-align: center;
+            padding: clamp(20px, 5vw, 40px);
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 6vw, 2.8rem);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            opacity: 0.9;
+        }
+
+        .box {
+            background: white;
+            margin: clamp(15px, 4vw, 25px);
+            padding: clamp(20px, 5vw, 30px);
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.2s ease;
+        }
+
+        .box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            color: #1e40af;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            border-left: 4px solid #3b82f6;
+            padding-left: 12px;
+            margin-bottom: 15px;
+            margin-top: 0;
+        }
+
+        .example {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            margin: 15px 0;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .output-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .output-title {
+            color: #059669;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f0f9ff;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            margin: 5px;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        button.success {
+            background: #10b981;
+        }
+
+        button.success:hover {
+            background: #059669;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            
+            tr {
+                border: 1px solid #e5e7eb;
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+            }
+            
+            td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                font-weight: 600;
+                color: #374151;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> SQL Notes - CRUD Operations</h1>
+            <p class="subtitle">Live demo: CREATE, SELECT, INSERT, UPDATE, DELETE with real table outputs!</p>
+        </div>
+
+        <div class="box">
+            <h2>1. CREATE TABLE</h2>
+            <div class="example">
+-- Create Students table
+CREATE TABLE students (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50),
+    age INT,
+    city VARCHAR(30),
+    grade CHAR(2)
+);
+            </div>
+            <button class="success" onclick="createTable()"> Create Table</button>
+            <div id="createStatus"></div>
+        </div>
+
+        <div class="box">
+            <h2>2. INSERT Data</h2>
+            <div class="example">
+-- Insert multiple records
+INSERT INTO students (name, age, city, grade) VALUES
+('Ravi', 20, 'Hyderabad', 'A'),
+('Priya', 19, 'Bangalore', 'B'),
+('Amit', 21, 'Delhi', 'A');
+            </div>
+            <div class="output-box">
+                <div class="output-title"> Live INSERT:</div>
+                <button onclick="insertData()">Add Students</button>
+                <div id="insertStatus"></div>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>3. SELECT Query</h2>
+            <div class="example">
+-- SELECT all records
+SELECT * FROM students;
+
+-- SELECT with condition
+SELECT name, grade FROM students WHERE age > 20;
+            </div>
+            <div class="output-box">
+                <div class="output-title"> Live SELECT:</div>
+                <table id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>City</th>
+                            <th>Grade</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                <div class="button-group">
+                    <button onclick="selectAll()">SELECT *</button>
+                    <button onclick="selectFiltered()">WHERE age > 20</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>4. UPDATE Records</h2>
+            <div class="example">
+-- Update specific record
+UPDATE students 
+SET grade = 'A+' 
+WHERE id = 2;
+
+-- Update multiple columns
+UPDATE students 
+SET age = age + 1, city = 'Mumbai' 
+WHERE grade = 'B';
+            </div>
+            <div class="output-box">
+                <div class="output-title">Live UPDATE:</div>
+                <button onclick="updateRecord()">Update Priya (ID=2)</button>
+                <button onclick="updateGrade()">Upgrade All 'B' to 'A'</button>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>5. DELETE Records</h2>
+            <div class="example">
+-- Delete specific record
+DELETE FROM students WHERE id = 3;
+
+-- Delete with condition
+DELETE FROM students WHERE grade = 'C';
+            </div>
+            <div class="output-box">
+                <div class="output-title"> Live DELETE:</div>
+                <button class="danger" onclick="deleteRecord()">Delete Amit (ID=3)</button>
+                <button class="danger" onclick="clearTable()">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated database
+        let studentsDB = [];
+
+        // 1. CREATE TABLE
+        function createTable() {
+            studentsDB = [];
+            const status = document.getElementById('createStatus');
+            status.innerHTML = '<div class="status success">✅ Table "students" created successfully!</div>';
+            setTimeout(() => status.innerHTML = '', 3000);
+            renderTable();
+        }
+
+        // 2. INSERT
+        function insertData() {
+            const newStudents = [
+                {id: 1, name: 'Ravi', age: 20, city: 'Hyderabad', grade: 'A'},
+                {id: 2, name: 'Priya', age: 19, city: 'Bangalore', grade: 'B'},
+                {id: 3, name: 'Amit', age: 21, city: 'Delhi', grade: 'A'}
+            ];
+            
+            studentsDB.push(...newStudents);
+            document.getElementById('insertStatus').innerHTML = 
+                '<div class="status success">✅ 3 records inserted successfully!</div>';
+            renderTable();
+        }
+
+        // 3. SELECT
+        function selectAll() {
+            renderTable(studentsDB);
+        }
+
+        function selectFiltered() {
+            const filtered = studentsDB.filter(student => student.age > 20);
+            renderTable(filtered);
+        }
+
+        function renderTable(data = studentsDB) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td data-label="ID">${student.id}</td>
+                    <td data-label="Name">${student.name}</td>
+                    <td data-label="Age">${student.age}</td>
+                    <td data-label="City">${student.city}</td>
+                    <td data-label="Grade">${student.grade}</td>
+                    <td data-label="Actions">
+                        <button onclick="editStudent(${student.id})" title="Edit">✏️</button>
+                        <button class="danger" onclick="deleteStudent(${student.id})" title="Delete">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 4. UPDATE
+        function updateRecord() {
+            const student = studentsDB.find(s => s.id === 2);
+            if (student) {
+                student.grade = 'A+';
+                renderTable();
+                showStatus('Updated Priya to A+!', 'success');
+            }
+        }
+
+        function updateGrade() {
+            studentsDB.forEach(student => {
+                if (student.grade === 'B') {
+                    student.grade = 'A';
+                }
+            });
+            renderTable();
+            showStatus('Upgraded all B grades to A!', 'success');
+        }
+
+        // 5. DELETE
+        function deleteRecord() {
+            studentsDB = studentsDB.filter(s => s.id !== 3);
+            renderTable();
+            showStatus('Deleted Amit (ID=3)!', 'success');
+        }
+
+        function clearTable() {
+            studentsDB = [];
+            renderTable();
+            showStatus('Table cleared!', 'success');
+        }
+
+        // Helper functions
+        function deleteStudent(id) {
+            studentsDB = studentsDB.filter(s => s.id !== id);
+            renderTable();
+            showStatus(`Deleted student ID ${id}`, 'success');
+        }
+
+        function editStudent(id) {
+            const student = studentsDB.find(s => s.id === id);
+            if (student) {
+                student.age += 1;
+                renderTable();
+                showStatus(`Updated age for ${student.name}`, 'success');
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            document.querySelector('.output-box').appendChild(status);
+            setTimeout(() => status.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

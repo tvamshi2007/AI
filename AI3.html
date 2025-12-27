@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Notes with Live Output</title>
+    <style>
+        body{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg,#f093fb,#f5576c);
+            line-height: 1.6;
+        }
+
+        .container{
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 25px;
+            background:#f9fafb;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h1{
+            text-align: center;
+            color:#1f2933;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle{
+            text-align: center;
+            color:#6b7280;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        h2{
+            color:#ec4899;
+            margin-top: 0;
+            font-size: 22px;
+            border-left:4px solid #ec4899;
+            padding-left:10px;
+            margin-bottom: 12px;
+        }
+
+        p{
+            color:#374151;
+            font-size: 15px;
+        }
+
+        ul{
+            margin-left:20px;
+            color:#374151;
+            font-size: 15px;
+        }
+
+        li{
+            margin-bottom:5px;
+        }
+
+        code{
+            background:#e5e7eb;
+            padding:3px 6px;
+            border-radius:4px;
+            font-size: 14px;
+            font-family: Consolas, monospace;
+        }
+
+        .box{
+            background:#ffffff;
+            padding:20px 22px;
+            margin-bottom:20px;
+            border-radius:10px;
+            border:1px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+        .box:hover{
+            transform: translateY(-3px);
+            box-shadow:0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .example{
+            background:#1e1e1e;
+            color:#d4d4d4;
+            padding:15px;
+            border-radius:8px;
+            font-family: Consolas, monospace;
+            white-space:pre;
+            overflow-x:auto;
+            font-size: 14px;
+            margin: 15px 0;
+            border: 1px solid #333;
+        }
+
+        .output-box{
+            background:#f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .output-title{
+            color: #059669;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .output-title::before{
+            content: "⚡";
+            font-size: 18px;
+        }
+
+        mark{
+            background-color:#fef3c7;
+            color:#92400e;
+            padding:1px 4px;
+            border-radius:3px;
+            font-weight: 500;
+        }
+
+        .keyword{
+            color:#b91c1c;
+            font-weight:bold;
+        }
+
+        .def{
+            background:#e0f2fe;
+            border-left:3px solid #0284c7;
+            padding:4px 8px;
+            border-radius:4px;
+            margin: 8px 0;
+            display: inline-block;
+        }
+
+        button{
+            background:#ec4899;
+            color:white;
+            border:none;
+            padding:8px 16px;
+            border-radius:6px;
+            cursor:pointer;
+            font-weight:bold;
+        }
+
+        button:hover{
+            background:#db2777;
+        }
+
+        @media (max-width:600px){
+            .container{
+                margin:15px;
+                padding:18px;
+            }
+            h1{ font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>JavaScript Notes with Live Output</h1>
+    <p class="subtitle">Quick revision sheet with <span class="keyword">working JS examples</span> - click buttons to run code! [web:1][web:2]</p>
+
+    <div class="box">
+        <h2>1. What is JavaScript?</h2>
+        <p class="def"><span class="keyword">JavaScript</span> adds <mark>interactivity</mark> to web pages (client-side scripting). [web:1]</p>
+        <ul>
+            <li>Runs in browser, manipulates HTML/CSS</li>
+            <li>3 ways to add JS: Inline, Internal (&lt;script&gt;), External (.js file)</li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>2. Basic Syntax - Variables</h2>
+        <div class="example">
+// Variable declarations
+let name = "John";      // ES6
+var age = 25;           // Old way
+const pi = 3.14;        // Constant
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">📊 Live Output:</div>
+            <p><strong>name:</strong> <span id="var1">John</span></p>
+            <p><strong>age:</strong> <span id="var2">25</span></p>
+            <p><strong>pi:</strong> <span id="var3">3.14</span></p>
+            <button onclick="showVars()">Run Code</button>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>3. Console.log() & Alerts</h2>
+        <div class="example">
+console.log("Hello World!");
+alert("Welcome!");
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">🔔 Live Output:</div>
+            <button onclick="demoConsole()">Console.log Demo</button>
+            <button onclick="demoAlert()">Alert Demo</button>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>4. Functions</h2>
+        <div class="example">
+// Function declaration
+function greet(name) {
+    return "Hello " + name;
+}
+
+// Arrow function (ES6)
+const add = (a, b) => a + b;
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">⚙️ Live Output:</div>
+            <p>greet("Alice"): <span id="func1"></span></p>
+            <p>add(5, 3): <span id="func2"></span></p>
+            <button onclick="runFunctions()">Run Functions</button>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>5. DOM Manipulation</h2>
+        <div class="example">
+// Change HTML content
+document.getElementById("demo").innerHTML = "New text!";
+
+// Change style
+document.getElementById("demo").style.color = "red";
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">🎯 Live Output:</div>
+            <p id="domDemo" style="font-size: 18px; padding: 10px; background: #e0f2fe;">Click button to change me!</p>
+            <button onclick="changeDOM()">Change Text & Color</button>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>6. Event Listeners</h2>
+        <div class="example">
+// Click event
+button.addEventListener("click", function() {
+    alert("Button clicked!");
+});
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">🖱️ Live Output:</div>
+            <button id="eventBtn" style="background: #10b981; margin: 10px 0;">Click Me!</button>
+            <p>Clicks: <span id="clickCount">0</span></p>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>7. Complete Example</h2>
+        <div class="example">
+&lt;button onclick="changeColor()"&gt;Change Color&lt;/button&gt;
+&lt;p id="colorText"&gt;Hello World&lt;/p&gt;
+
+&lt;script&gt;
+function changeColor() {
+    let colors = ["red", "blue", "green", "orange"];
+    let randomColor = colors[Math.floor(Math.random()*4)];
+    document.getElementById("colorText").style.color = randomColor;
+}
+&lt;/script&gt;
+        </div>
+
+        <div class="output-box" style="text-align: center;">
+            <div class="output-title">🌈 Live Output:</div>
+            <button onclick="changeColor()" style="font-size: 16px; padding: 12px 24px;">Change Color</button>
+            <p id="colorText" style="font-size: 24px; margin: 20px 0;">Hello World</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// 2. Variables demo
+function showVars() {
+    document.getElementById("var1").textContent = "John";
+    document.getElementById("var2").textContent = "25";
+    document.getElementById("var3").textContent = "3.14";
+}
+
+// 3. Console & Alert
+function demoConsole() {
+    console.log("Hello World! Check browser console (F12)");
+    document.getElementById("consoleMsg")?.remove();
+}
+
+function demoAlert() {
+    alert("Welcome to JavaScript!");
+}
+
+// 4. Functions
+function runFunctions() {
+    document.getElementById("func1").textContent = greet("Alice");
+    document.getElementById("func2").textContent = add(5, 3);
+}
+
+function greet(name) {
+    return "Hello " + name;
+}
+
+const add = (a, b) => a + b;
+
+// 5. DOM
+function changeDOM() {
+    document.getElementById("domDemo").innerHTML = "Text changed with JavaScript! 🎉";
+    document.getElementById("domDemo").style.color = "#ec4899";
+    document.getElementById("domDemo").style.background = "#fef3c7";
+}
+
+// 6. Events
+let clickCount = 0;
+document.getElementById("eventBtn").addEventListener("click", function() {
+    clickCount++;
+    document.getElementById("clickCount").textContent = clickCount;
+});
+
+// 7. Color changer (global)
+function changeColor() {
+    let colors = ["#ff6b6b", "#4ecdc4", "#45b7d1", "#f9ca24", "#f0932b"];
+    let randomColor = colors[Math.floor(Math.random()*5)];
+    document.getElementById("colorText").style.color = randomColor;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML & CSS Notes with Live Output</title>
+    <style>
+        /* Page background + center content */
+        body{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            line-height: 1.6;
+        }
+
+        .container{
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 25px;
+            background:#f9fafb;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h1{
+            text-align: center;
+            color:#1f2933;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle{
+            text-align: center;
+            color:#6b7280;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        h2{
+            color:#2563eb;
+            margin-top: 0;
+            font-size: 22px;
+            border-left:4px solid #2563eb;
+            padding-left:10px;
+            margin-bottom: 12px;
+        }
+
+        p{
+            color:#374151;
+            font-size: 15px;
+        }
+
+        ul{
+            margin-left:20px;
+            color:#374151;
+            font-size: 15px;
+        }
+
+        li{
+            margin-bottom:5px;
+        }
+
+        code{
+            background:#e5e7eb;
+            padding:3px 6px;
+            border-radius:4px;
+            font-size: 14px;
+            font-family: Consolas, monospace;
+        }
+
+        .box{
+            background:#ffffff;
+            padding:20px 22px;
+            margin-bottom:20px;
+            border-radius:10px;
+            border:1px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+        .box:hover{
+            transform: translateY(-3px);
+            box-shadow:0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .example{
+            background:#1e1e1e;
+            color:#d4d4d4;
+            padding:15px;
+            border-radius:8px;
+            font-family: Consolas, monospace;
+            white-space:pre;
+            overflow-x:auto;
+            font-size: 14px;
+            margin: 15px 0;
+            border: 1px solid #333;
+        }
+
+        /* Live Output Styles */
+        .output-box{
+            background:#f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .output-title{
+            color: #059669;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .output-title::before{
+            content: "👁️";
+            font-size: 18px;
+        }
+
+        /* Highlight styles for notes text */
+        mark{
+            background-color:#fef3c7;
+            color:#92400e;
+            padding:1px 4px;
+            border-radius:3px;
+            font-weight: 500;
+        }
+
+        .keyword{
+            color:#b91c1c;
+            font-weight:bold;
+        }
+
+        .def{
+            background:#e0f2fe;
+            border-left:3px solid #0284c7;
+            padding:4px 8px;
+            border-radius:4px;
+            margin: 8px 0;
+            display: inline-block;
+        }
+
+        @media (max-width:600px){
+            .container{
+                margin:15px;
+                padding:18px;
+            }
+            h1{ font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>HTML & CSS Notes with Live Output</h1>
+    <p class="subtitle">Quick revision sheet with <span class="keyword">working examples</span> - see results instantly! [web:16][web:37]</p>
+
+    <div class="box">
+        <h2>1. Basic HTML Structure</h2>
+        <p class="def"><span class="keyword">HTML</span> (HyperText Markup Language) creates the <mark>structure</mark> of web pages. [web:35]</p>
+        
+        <div class="example">
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My Page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    Content here
+&lt;/body&gt;
+&lt;/html&gt;
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">📄 Live Output:</div>
+            <h1 style="color: navy; margin-top: 0;">My Page</h1>
+            <p style="color: #333; font-family: Arial;">Content here</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>2. Common HTML Tags</h2>
+        <ul>
+            <li><code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> – <mark>headings</mark> [web:55]</li>
+            <li><code>&lt;p&gt;</code> – <mark>paragraphs</mark> [web:52]</li>
+            <li><code>&lt;a href=""&gt;</code> – <mark>links</mark></li>
+            <li><code>&lt;ul&gt;&lt;li&gt;</code> – <mark>bullet lists</mark></li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>3. Simple HTML Page</h2>
+        <div class="example">
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;Welcome&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Welcome&lt;/h1&gt;
+    &lt;p&gt;This is a paragraph.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+        </div>
+
+        <div class="output-box">
+            <div class="output-title">🌐 Live Output:</div>
+            <h1 style="color: #333; margin-top: 0;">Welcome</h1>
+            <p style="color: #555; font-family: Arial; line-height: 1.5;">This is a paragraph.</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>4. What is CSS?</h2>
+        <p class="def"><span class="keyword">CSS</span> (Cascading Style Sheets) adds <mark>styling</mark> to HTML elements. [web:37]</p>
+        <ul>
+            <li><mark>3 ways:</mark> Inline, Internal (&lt;style&gt;), External (.css file)</li>
+            <li>Syntax: <code>selector { property: value; }</code></li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>5. CSS Selectors</h2>
+        <ul>
+            <li><span class="keyword">Element:</span> <code>p { color: blue; }</code></li>
+            <li><span class="keyword">Class:</span> <code>.box { background: yellow; }</code></li>
+            <li><span class="keyword">ID:</span> <code>#header { font-size: 24px; }</code></li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>6. HTML + CSS Example</h2>
+        <div class="example">
+&lt;style&gt;
+    body { background: #f0f0f0; font-family: Arial; }
+    h1 { color: #0066cc; }
+    p { color: #333; padding: 10px; }
+&lt;/style&gt;
+&lt;h1&gt;Styled Page&lt;/h1&gt;
+&lt;p&gt;This uses CSS!&lt;/p&gt;
+        </div>
+
+        <div class="output-box" style="background: #f0f0f0; padding: 25px; border-radius: 8px;">
+            <div class="output-title">🎨 Live Output (with CSS):</div>
+            <h1 style="color: #0066cc; margin-top: 0; font-family: Arial;">Styled Page</h1>
+            <p style="color: #333; padding: 10px; background: white; border-radius: 4px; margin: 10px 0; font-family: Arial;">This uses CSS!</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Design - ER Model & Normalization</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f9fafb;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            text-align: center;
+            padding: clamp(25px, 6vw, 45px);
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            opacity: 0.95;
+        }
+
+        .box {
+            background: white;
+            margin: clamp(20px, 5vw, 30px);
+            padding: clamp(25px, 6vw, 35px);
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            color: #059669;
+            font-size: clamp(1.2rem, 4vw, 1.6rem);
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            margin-top: 0;
+        }
+
+        .er-diagram {
+            background: #f0fdf4;
+            border: 2px dashed #10b981;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .entity {
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 300px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .relationship {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            padding: 10px;
+            margin: 15px auto;
+            max-width: 250px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .table-demo {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 400px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #e0f2fe;
+        }
+
+        .normal-form {
+            background: linear-gradient(90deg, #fef3c7, #dbeafe);
+            border-left: 5px solid #f59e0b;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .example {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            margin: 20px 0;
+            border-left: 4px solid #10b981;
+            line-height: 1.5;
+        }
+
+        button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            margin: 8px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .status {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            thead tr { position: absolute; top: -9999px; left: -9999px; }
+            tr { border: 1px solid #e5e7eb; margin-bottom: 15px; border-radius: 8px; }
+            td { border: none; border-bottom: 1px solid #eee; position: relative; padding-left: 50%; }
+            td:before { content: attr(data-label); position: absolute; left: 15px; width: 45%; font-weight: 600; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ Database Design Notes</h1>
+            <p class="subtitle">Entities, Relationships, ER Diagrams & Normalization (1NF → 3NF) with Live Demos</p>
+        </div>
+
+        <div class="box">
+            <h2>1. What are Entities?</h2>
+            <p><strong>Entity:</strong> Real-world object with attributes (Person, Car, Order)</p>
+            <p><strong>Attributes:</strong> Properties of entity (name, age, price)</p>
+            
+            <div class="er-diagram">
+                <div class="entity">👨 STUDENT<br>
+                    <small>id, name, age, email</small>
+                </div>
+                <div class="entity">📚 COURSE<br>
+                    <small>course_id, title, credits</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>2. Relationship Types</h2>
+            <div class="example">
+-- ONE-TO-ONE: Student ↔ Passport
+-- ONE-TO-MANY: Department → Students  
+-- MANY-TO-MANY: Students ↔ Courses (needs junction table)
+            </div>
+
+            <div class="er-diagram">
+                <div class="entity">👨 STUDENT</div>
+                <div class="relationship">📝 ENROLLS</div>
+                <div class="entity">📚 COURSE</div>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                    MANY-TO-MANY → Junction table: <code>enrollments(student_id, course_id)</code>
+                </p>
+            </div>
+
+            <button onclick="showRelationshipDemo()">Live ER Diagram Demo</button>
+            <div id="relationshipDemo" class="status success"></div>
+        </div>
+
+        <div class="box">
+            <h2>3. ER Diagram → Tables</h2>
+            <div class="table-demo">
+                <h3>Generated Tables:</h3>
+                <table id="erTables">
+                    <thead>
+                        <tr>
+                            <th>Table Name</th>
+                            <th>Structure</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="Table Name">students</td>
+                            <td data-label="Structure"><code>id PK, name, age, dept_id FK</code></td>
+                            <td data-label="Type">Entity</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Table Name">courses</td>
+                            <td data-label="Structure"><code>course_id PK, title, credits</code></td>
+                            <td data-label="Type">Entity</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Table Name">enrollments</td>
+                            <td data-label="Structure"><code>student_id FK, course_id FK</code></td>
+                            <td data-label="Type">Junction</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>4. Normalization Forms</h2>
+            
+            <div class="normal-form">
+                <h3>🔴 1NF - First Normal Form</h3>
+                <p><strong>Rule:</strong> Atomic values only (no arrays/lists in cells)</p>
+            </div>
+
+            <div class="normal-form">
+                <h3>🟡 2NF - Second Normal Form</h3>
+                <p><strong>Rule:</strong> 1NF + No partial dependency (non-key → part of key)</p>
+            </div>
+
+            <div class="normal-form">
+                <h3>🟢 3NF - Third Normal Form</h3>
+                <p><strong>Rule:</strong> 2NF + No transitive dependency (non-key → non-key)</p>
+            </div>
+
+            <button onclick="showNormalizationDemo()">Live Normalization Demo</button>
+            <div id="normalizationDemo" class="status success"></div>
+        </div>
+
+        <div class="box">
+            <h2>5. Live Normalization Example</h2>
+            <div class="example">
+-- UNNORMALIZED (Repeating groups)
+StudentCourses(student_id, name, courses: "Math,Physics,CS")
+
+-- 1NF (Atomic values)
+StudentCourses(student_id, name, course)
+
+-- 2NF (Remove partial dependency)  
+students(id PK, name)
+courses(course_id PK, name)
+enrollments(student_id FK, course_id FK)
+            </div>
+
+            <div class="table-demo">
+                <h4>Before vs After Normalization:</h4>
+                <table>
+                    <thead>
+                        <tr><th>Before 1NF</th><th>After 3NF</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="Before 1NF">
+                                Ravi<br>courses: "Math,CS"
+                            </td>
+                            <td data-label="After 3NF">
+                                students(id=1,name=Ravi)<br>
+                                enrollments(1,Math)<br>
+                                enrollments(1,CS)
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>6. Keys & Constraints</h2>
+            <ul style="font-size: 1.1em; line-height: 1.8;">
+                <li><strong>Primary Key (PK):</strong> Unique identifier (student_id)</li>
+                <li><strong>Foreign Key (FK):</strong> References parent table (dept_id → departments)</li>
+                <li><strong>Candidate Key:</strong> Can be PK (email, phone)</li>
+                <li><strong>Composite Key:</strong> Multiple columns (student_id + course_id)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function showRelationshipDemo() {
+            const demo = document.getElementById('relationshipDemo');
+            demo.innerHTML = `
+                ✅ MANY-TO-MANY Relationship Created!<br>
+                📋 Junction table: <code>enrollments(student_id, course_id, grade)</code><br>
+                🔗 Foreign Keys added automatically!
+            `;
+            demo.classList.add('show');
+            setTimeout(() => demo.classList.remove('show'), 4000);
+        }
+
+        function showNormalizationDemo() {
+            const demo = document.getElementById('normalizationDemo');
+            demo.innerHTML = `
+                ✨ Normalized to 3NF!<br>
+                ❌ Removed: Repeating groups, partial & transitive dependencies<br>
+                ✅ Result: No redundancy, better integrity
+            `;
+            demo.classList.add('show');
+            setTimeout(() => demo.classList.remove('show'), 5000);
+        }
+
+        // Responsive table enhancement
+        window.addEventListener('resize', () => {
+            const tables = document.querySelectorAll('table');
+            tables.forEach(table => {
+                if (window.innerWidth < 768) {
+                    table.style.fontSize = '0.85rem';
+                } else {
+                    table.style.fontSize = '1rem';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

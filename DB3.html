@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoSQL Notes - Document, Key-Value, Column, Graph</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fdfdfd;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: clamp(30px, 8vw, 50px);
+        }
+
+        h1 {
+            font-size: clamp(2rem, 7vw, 3.2rem);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            opacity: 0.95;
+        }
+
+        .box {
+            background: white;
+            margin: clamp(25px, 6vw, 35px);
+            padding: clamp(30px, 7vw, 40px);
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            color: #7c3aed;
+            font-size: clamp(1.4rem, 5vw, 1.8rem);
+            border-bottom: 4px solid #a855f7;
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nosql-type {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .json-demo {
+            background: #1a1a2e;
+            border: 2px solid #16213e;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: 'Consolas', monospace;
+            color: #00d4aa;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .json-demo::before {
+            content: "📄 JSON Document";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #1a1a2e;
+            padding: 0 12px;
+            font-size: 0.85em;
+            color: #00d4aa;
+        }
+
+        .table-demo {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f0f9ff;
+        }
+
+        .graph-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            background: #f0f9ff;
+            border: 2px dashed #3b82f6;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 25px 0;
+        }
+
+        .node {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .edge {
+            font-family: 'Consolas', monospace;
+            background: #e0f2fe;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #3b82f6;
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            margin: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(236, 72, 153, 0.4);
+        }
+
+        .status {
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-weight: 600;
+            display: none;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr { display: block; }
+            thead tr { position: absolute; top: -9999px; left: -9999px; }
+            tr { border: 1px solid #e5e7eb; margin-bottom: 20px; border-radius: 12px; }
+            td { border: none; position: relative; padding-left: 50%; padding-top: 15px; padding-bottom: 15px; }
+            td:before { content: attr(data-label); position: absolute; left: 15px; width: 45%; font-weight: 700; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗃️ NoSQL Notes</h1>
+            <p class="subtitle">Document, Key-Value, Column-Family, Graph databases with LIVE demos!</p>
+        </div>
+
+        <div class="box">
+            <h2>📋 1. What is NoSQL?</h2>
+            <ul style="font-size: 1.2em; line-height: 1.8; margin-left: 25px;">
+                <li><strong>Non-relational</strong> - No tables/joins</li>
+                <li><strong>Scalable</strong> - Horizontal scaling (add servers)</li>
+                <li><strong>Schema-less</strong> - Flexible data structure</li>
+                <li><strong>CAP Theorem</strong> - Choose 2: Consistency, Availability, Partition tolerance</li>
+            </ul>
+        </div>
+
+        <div class="box">
+            <h2>📄 2. Document Store (MongoDB)</h2>
+            <div class="nosql-type">MongoDB • CouchDB • DocumentDB</div>
+            
+            <div class="json-demo" id="mongoDemo">
+{
+  "_id": "student_001",
+  "name": "Ravi Kumar",
+  "age": 20,
+  "courses": ["Math", "Physics", "CS"],
+  "address": {
+    "city": "Hyderabad",
+    "pincode": 500001
+  },
+  "grades": { "Math": "A", "Physics": "B+" }
+}
+            </div>
+            
+            <button onclick="addDocument()">➕ Add New Document</button>
+            <div id="mongoStatus" class="status success"></div>
+        </div>
+
+        <div class="box">
+            <h2>🔑 3. Key-Value Store (Redis)</h2>
+            <div class="nosql-type">Redis • DynamoDB • Riak</div>
+            
+            <div class="table-demo">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Value</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kvTable">
+                        <tr>
+                            <td data-label="Key">user:1001</td>
+                            <td data-label="Value">Ravi</td>
+                            <td data-label="Type">String</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Key">session:abc123</td>
+                            <td data-label="Value">{"login": "2025-12-27"}</td>
+                            <td data-label="Type">JSON</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <button onclick="addKVPair()">➕ Add Key-Value</button>
+        </div>
+
+        <div class="box">
+            <h2>📊 4. Column-Family (Cassandra)</h2>
+            <div class="nosql-type">Cassandra • HBase • BigTable</div>
+            
+            <div class="table-demo">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RowKey</th>
+                            <th>Column-Family: Qualifier</th>
+                            <th>Value</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="RowKey">user_001</td>
+                            <td data-label="Column-Family: Qualifier">profile:name</td>
+                            <td data-label="Value">Ravi Kumar</td>
+                            <td data-label="Timestamp">2025-12-27</td>
+                        </tr>
+                        <tr>
+                            <td data-label="RowKey">user_001</td>
+                            <td data-label="Column-Family: Qualifier">grades:math</td>
+                            <td data-label="Value">95</td>
+                            <td data-label="Timestamp">2025-12-27</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>🌐 5. Graph Database (Neo4j)</h2>
+            <div class="nosql-type">Neo4j • JanusGraph • ArangoDB</div>
+            
+            <div class="graph-demo">
+                <div class="node">👨 Ravi</div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="edge">KNOWS</div>
+                    <div class="node">👩 Priya</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="node">📚 CS101</div>
+                    <div class="edge">ENROLLED_IN</div>
+                </div>
+            </div>
+            
+            <button onclick="traverseGraph()">🔍 Traverse Graph</button>
+            <div id="graphStatus" class="status success"></div>
+        </div>
+
+        <div class="box">
+            <h2>⚖️ 6. NoSQL vs SQL Comparison</h2>
+            <table style="min-width: 600px;">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>SQL</th>
+                        <th>NoSQL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Feature">Schema</td>
+                        <td data-label="SQL">Fixed</td>
+                        <td data-label="NoSQL">Dynamic</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Feature">Query</td>
+                        <td data-label="SQL">SQL</td>
+                        <td data-label="NoSQL">API/Key</td>
+                    </tr>
+                    <tr>
+                        <td data-label="Feature">Scaling</td>
+                        <td data-label="SQL">Vertical</td>
+                        <td data-label="NoSQL">Horizontal</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // MongoDB Document Store Demo
+        let documents = [
+            {
+                _id: "student_001",
+                name: "Ravi Kumar",
+                age: 20,
+                courses: ["Math", "Physics", "CS"]
+            }
+        ];
+
+        function addDocument() {
+            const newDoc = {
+                _id: "student_002",
+                name: "Priya Sharma",
+                age: 19,
+                courses: ["CS", "Data Science"],
+                hobbies: ["Coding", "Reading"]
+            };
+            documents.push(newDoc);
+            
+            const demo = document.getElementById('mongoDemo');
+            demo.innerHTML = JSON.stringify(newDoc, null, 2);
+            
+            const status = document.getElementById('mongoStatus');
+            status.innerHTML = `✅ Added Document: ${newDoc.name}<br>📊 Total Documents: ${documents.length}`;
+            status.classList.add('show');
+            setTimeout(() => status.classList.remove('show'), 4000);
+        }
+
+        // Key-Value Demo
+        function addKVPair() {
+            const tbody = document.getElementById('kvTable');
+            const newRow = tbody.insertRow();
+            newRow.innerHTML = `
+                <td data-label="Key">cache:user_${Date.now()}</td>
+                <td data-label="Value">Session Data</td>
+                <td data-label="Type">Buffer</td>
+            `;
+        }
+
+        // Graph Traversal
+        function traverseGraph() {
+            const status = document.getElementById('graphStatus');
+            status.innerHTML = `
+                🔍 Graph Traversal Result:<br>
+                Ravi → KNOWS → Priya (Distance: 1)<br>
+                Ravi → ENROLLED_IN → CS101 (Distance: 1)<br>
+                Total Paths Found: 2
+            `;
+            status.classList.add('show');
+            setTimeout(() => status.classList.remove('show'), 5000);
+        }
+    </script>
+</body>
+</html>
